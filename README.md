@@ -17,11 +17,13 @@ This represents a fully configured Real-Time Object Tracking script utilizing YO
     *   **Detection**: YOLOv8 identifies objects in each frame.
     *   **Tracking**: DeepSORT assigns and maintains IDs for detected objects.
     *   **Visualization**: Draws bounding boxes, IDs, and labels on the frame.
-4.  **💾 Output**: Renders the processed frames to a display window and optionally saves them to an output file.
+4.  **💾 Output**: Renders the processed frames to a display window and saves them to `output_tracked.mp4`.
 
 
-Launch your environment's terminal and track your video feed (file or URL):
+## How to execute
+
+Launch your environment's terminal and track the bundled video (or your respective proxy url feed):
 
 ```bash
-python tracker.py --input <your_video_source>
+python tracker.py --input people.mp4
 ```
