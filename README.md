@@ -20,10 +20,28 @@ This represents a fully configured Real-Time Object Tracking script utilizing YO
 4.  **💾 Output**: Renders the processed frames to a display window and saves them to `output_tracked.mp4`.
 
 
-## How to execute
+## How to Execute
 
-Launch your environment's terminal and track the bundled video (or your respective proxy url feed):
+### 1. Using a Phone Webcam (e.g., Pixel 8)
+To run this project as a live CCTV feed using your phone:
+1. Connect your phone (e.g., Pixel 8) to your PC via USB.
+2. Swipe down your notification shade and set the USB mode to **"Webcam"**.
+3. Open your terminal in this project folder and run:
+   ```bash
+   python tracker.py --input 1
+   ```
+   *(Note: If your system doesn't have a built-in laptop camera, your phone might be index `0`. Try `python tracker.py --input 0` if `1` doesn't work).*
 
+### 2. Using a Pre-Recorded Video File
+To run the tracker on a local video file (like the included `people.mp4`):
 ```bash
 python tracker.py --input people.mp4
 ```
+
+### 3. Using a Wireless IP Camera Stream
+If you are using an app like "IP Webcam" on your phone:
+```bash
+python tracker.py --input "http://192.168.x.x:8080/video"
+```
+
+> **Controls:** When the window is open, click on it and press **`q`** to stop the feed and exit the program.

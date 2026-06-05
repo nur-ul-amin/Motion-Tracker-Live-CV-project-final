@@ -5,13 +5,13 @@ from ultralytics import YOLO
 from deep_sort_realtime.deepsort_tracker import DeepSort
 
 def process_video(input_path, output_path, yolo_model="yolov8n.pt", conf_threshold=0.5):
-    print(f"Loading YOLO model: {yolo_model}")
+    print(f"Loading YOLO model: {yolo_model}", flush=True)
     model = YOLO(yolo_model) 
     
     # Force the model to use CPU since there is no GPU/VRAM
     model.to('cpu')
 
-    print("Initializing DeepSORT Tracker for CPU...")
+    print("Initializing DeepSORT Tracker for CPU...", flush=True)
     # disabled embedder_gpu and half to run without VRAM
     tracker = DeepSort(
         max_age=30,
@@ -26,10 +26,15 @@ def process_video(input_path, output_path, yolo_model="yolov8n.pt", conf_thresho
         embedder_gpu=False # Set to false to avoid VRAM usage
     )
 
-    print(f"Opening Video/Stream Source: {input_path}")
+    print(f"Opening Video/Stream Source: {input_path}", flush=True)
     # cv2.VideoCapture natively supports web streams (like HLS, MJPEG, or direct MP4 URLs)
     # acting exactly like a fetch API for video streams.
-    cap = cv2.VideoCapture(input_path)
+    # If the input is a digit, treat it as a camera index (e.g. 0 for webcam)
+    # We add cv2.CAP_DSHOW to prevent long hanging times on Windows
+    if isinstance(input_path, str) and input_path.isdigit():
+        cap = cv2.VideoCapture(int(input_path), cv2.CAP_DSHOW)
+    else:
+        cap = cv2.VideoCapture(input_path)
     if not cap.isOpened():
         print(f"Error: Cannot open stream or file {input_path}")
         return
@@ -61,7 +66,7 @@ def process_video(input_path, output_path, yolo_model="yolov8n.pt", conf_thresho
     frame_count = 0
     start_time = time.time()
 
-    print("Starting processing... Press 'q' in the display window to stop.")
+    print("Starting processing... Press 'q' in the display window to stop.", flush=True)
     
     while cap.isOpened():
         ret, frame = cap.read()
@@ -143,8 +148,8 @@ def process_video(input_path, output_path, yolo_model="yolov8n.pt", conf_thresho
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Real-Time CCTV API Multiple Object Tracking with YOLOv8 & DeepSORT")
-    # For a live stream URL acting like an API, pass it into --input
-    parser.add_argument("--input", "-i", type=str, default="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", help="Path or API URL to CCTV video stream")
+    # For a live stream URL or webcam index (e.g., 0 for connected Pixel 8)
+    parser.add_argument("--input", "-i", type=str, default="0", help="Camera index (0), Path, or API URL to CCTV video stream")
     parser.add_argument("--output", "-o", type=str, default="output_tracked.mp4", help="Path to save output video")
     parser.add_argument("--conf", "-c", type=float, default=0.4, help="YOLO confidence threshold")
     parser.add_argument("--model", "-m", type=str, default="yolov8n.pt", help="YOLO Model (n/s/m/l/x)")
